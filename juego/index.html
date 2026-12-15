@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruta Segura SIXCO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--azul:#0B7A96;--pet:#0A4B61;--deep:#0A3F52;--chip:#0B4258;--agua:#5FC8AC;--ink:#fff;--soft:#cfe6ec;--bg:#08303f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05;font-weight:300}
+b,strong{font-weight:800}
+button{font:inherit;cursor:pointer;border:0;border-radius:6px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--agua);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:linear-gradient(180deg,var(--azul),var(--pet) 70%,var(--deep));padding:22px 16px 18px}
+.top .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.top h1{font-size:clamp(32px,7vw,48px)}
+.top h1 b{color:var(--agua)}
+.top p{margin:6px 0 0;color:var(--soft);font-size:15px;max-width:60ch}
+.brand{display:block;background:#fff;border-radius:8px;padding:8px 12px;line-height:0}
+.brand img{display:block;width:120px;height:auto}
+</style>
+<header class="top"><div class="in">
+  <div>
+    <h1>Ruta <b>Segura</b></h1>
+    <p>Manejá la batea por la ruta y dentro de planta. Respetá la velocidad, pará a descansar y respondé bien para sumar puntos.</p>
+  </div>
+  <a class="brand" href="../"><img src="../assets/logo-sixco.webp" alt="SIXCO" width="120" height="53"></a>
+</div></header>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,440px) minmax(0,1fr);align-items:start}}
+.game{position:relative;width:min(100%,420px,calc(76vh * 9 / 16));margin:0 auto;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#3c4449;box-shadow:0 0 0 6px var(--chip),0 20px 50px #0008;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;gap:12px;padding:22px;background:linear-gradient(180deg,#0b7a96f2,#0a3f52f7)}
+.ov.on{display:flex}
+.ov h2{font-size:30px}
+.ov h2 b{color:var(--agua)}
+.ov p{margin:0;color:var(--soft);font-size:14px}
+.ov ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px}
+.ov li{display:flex;gap:8px;align-items:flex-start}
+.ov li i{flex:none;width:20px;height:20px;border-radius:50%;background:#fff;color:var(--pet);font-style:normal;font-weight:800;font-size:12px;display:grid;place-items:center;margin-top:1px}
+.ov label{font-size:13px;font-weight:600}
+.ov input{width:100%;font:16px Montserrat,sans-serif;padding:11px 12px;border-radius:6px;border:0;background:#fff;color:#0a3f52}
+.big{background:var(--agua);color:#06303d;font-weight:800;font-size:17px;padding:13px 18px;min-height:48px}
+.ghost{background:var(--chip);color:#fff;font-weight:600;padding:11px 16px;min-height:44px}
+.chip{display:inline-block;background:var(--chip);color:#fff;font-weight:600;font-size:12px;padding:4px 9px;border-radius:6px;align-self:flex-start}
+.q h3{font-size:20px;font-weight:700;line-height:1.25}
+.opts{display:grid;gap:8px}
+.opts button{background:#fff;color:#0a3f52;text-align:left;padding:11px 12px;font-weight:600;font-size:15px;min-height:46px;line-height:1.3}
+.opts button.ok{background:var(--agua);color:#06303d}
+.opts button.no{background:#e9a1a1;color:#4a0d0d}
+.tbar{height:6px;background:#ffffff33;border-radius:3px;overflow:hidden}
+.tbar div{height:100%;background:var(--agua);width:100%}
+.fb{font-size:14px;min-height:2.6em;color:#fff}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stats div{background:#ffffff1a;border-radius:8px;padding:8px 10px}
+.stats b{display:block;font-size:26px;line-height:1.1}
+.stats span{font-size:12px;color:var(--soft)}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(100%,420px);margin:12px auto 0}
+.pad button{min-height:58px;background:var(--chip);color:#fff;font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none}
+.pad button:active,.pad button.dn{background:var(--azul)}
+.pad svg{width:22px;height:22px;fill:#fff}
+.keys{text-align:center;font-size:12px;color:var(--soft);margin:8px 0 0}
+</style>
+<main class="wrap">
+<section>
+  <div class="game" id="game">
+    <canvas id="cv" width="360" height="640" aria-label="Juego Ruta Segura"></canvas>
+
+    <div class="ov on" id="ovStart">
+      <span class="chip">Seguridad en ruta y en planta</span>
+      <h2>¿Listo para <b>salir?</b></h2>
+      <ul>
+        <li><i>1</i><span>Cambiá de carril para esquivar autos, pozos, animales y conos.</span></li>
+        <li><i>2</i><span>Respetá la máxima: 80 en ruta, 60 en zona urbana, 20 en planta. El exceso resta.</span></li>
+        <li><i>3</i><span>La fatiga sube. Cuando veas un parador, pasá por el carril derecho a 30 o menos.</span></li>
+        <li><i>4</i><span>En planta, frená ante la senda: el peatón tiene prioridad.</span></li>
+        <li><i>5</i><span>Respondé las preguntas: cada acierto suma 100.</span></li>
+      </ul>
+      <label for="alias">Tu nombre o alias para el ranking</label>
+      <input id="alias" maxlength="24" placeholder="Ej: Juan · Flota Neuquén" autocomplete="nickname">
+      <button class="big" id="btnStart">Arrancar</button>
+    </div>
+
+    <div class="ov q" id="ovQ">
+      <span class="chip" id="qTag">Pregunta</span>
+      <h3 id="qText"></h3>
+      <div class="tbar"><div id="qTimer"></div></div>
+      <div class="opts" id="qOpts"></div>
+      <div class="fb" id="qFb"></div>
+    </div>
+
+    <div class="ov" id="ovEnd">
+      <span class="chip" id="endWhy">Fin del viaje</span>
+      <h2>Llegaste a <b id="endPts">0</b> puntos</h2>
+      <div class="stats">
+        <div><b id="endKm">0</b><span>km recorridos</span></div>
+        <div><b id="endOk">0</b><span>respuestas correctas</span></div>
+        <div><b id="endRest">0</b><span>descansos</span></div>
+        <div><b id="endFines">0</b><span>excesos de velocidad</span></div>
+      </div>
+      <p id="endSave"></p>
+      <button class="big" id="btnAgain">Jugar de nuevo</button>
+      <button class="ghost" id="btnRank">Ver ranking</button>
+    </div>
+  </div>
+
+  <div class="pad" aria-label="Controles">
+    <button id="bL" aria-label="Carril izquierdo"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8 1.6-1.6L10.2 12l6.4-6.4z"/></svg>Izq</button>
+    <button id="bB" aria-label="Frenar"><svg viewBox="0 0 24 24"><path d="M5 9h14v6H5z"/></svg>Frenar</button>
+    <button id="bA" aria-label="Acelerar"><svg viewBox="0 0 24 24"><path d="M12 5 4 15h16z"/></svg>Acelerar</button>
+    <button id="bR" aria-label="Carril derecho"><svg viewBox="0 0 24 24"><path d="M9 4 7.4 5.6l6.4 6.4-6.4 6.4L9 20l8-8z"/></svg>Der</button>
+  </div>
+  <p class="keys">En compu: flechas o A/D para carril, W/S para acelerar y frenar. En celular también podés deslizar.</p>
+</section>
+
+<style>
+.rank h2{font-size:clamp(30px,5vw,44px)}
+.rank h2 b{color:var(--agua)}
+.rank .sub{color:var(--soft);font-size:14px;margin:6px 0 16px}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.podium div{background:linear-gradient(180deg,var(--azul),var(--pet));border-radius:10px;padding:12px;min-height:110px;display:flex;flex-direction:column;justify-content:flex-end}
+.podium div:first-child{background:linear-gradient(180deg,#2aa58f,var(--pet))}
+.podium em{font-style:normal;font-weight:800;color:var(--agua);font-size:14px}
+.podium div:first-child em{color:#fff}
+.podium strong{font-size:15px;overflow-wrap:anywhere;line-height:1.2}
+.podium span{font-size:24px;font-weight:300}
+.list{display:grid;gap:4px}
+.row{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-radius:8px;background:#ffffff0f}
+.row.me{background:#5fc8ac33;box-shadow:inset 3px 0 0 var(--agua)}
+.row .p{font-weight:800;color:var(--agua)}
+.row .n{font-weight:600;overflow-wrap:anywhere}
+.row .n small{display:block;font-weight:300;font-size:12px;color:var(--soft)}
+.row .s{font-weight:800;font-size:18px}
+.empty{color:var(--soft);font-size:14px;padding:14px;border:1px dashed #ffffff40;border-radius:8px}
+.note{font-size:12px;color:var(--soft);margin-top:14px}
+</style>
+<section class="rank" id="rank">
+  <h2>Tabla de <b>posiciones</b></h2>
+  <p class="sub" id="rankSub">Mejor puntaje de cada jugador.</p>
+  <div class="podium" id="podium"></div>
+  <div class="list" id="list"><div class="empty">Cargando ranking…</div></div>
+  <p class="note">Tu alias y tu mejor puntaje quedan visibles para quienes abran el juego. Preguntas de ejemplo: validarlas con HYS antes de difundir.</p>
+</section>
+</main>
+
+<script>
+{
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+const W=360,H=640,ROADL=60,ROADR=300,LW=80,K=5.2;
+const laneX=l=>ROADL+LW*l+LW/2;
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+function fit(){const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cx.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
+const ro=new ResizeObserver(fit);ro.observe(cv);
+
+/* Zonas por ciclo de 4000 m */
+const CYCLE=4000;
+const ZONES=[{a:0,b:1200,t:'ruta',lim:80},{a:1200,b:1700,t:'urbana',lim:60},{a:1700,b:2700,t:'ruta',lim:80},{a:2700,b:3500,t:'planta',lim:20},{a:3500,b:4000,t:'ruta',lim:80}];
+const zoneAt=d=>{const m=((d%CYCLE)+CYCLE)%CYCLE;return ZONES.find(z=>m>=z.a&&m<z.b)};
+const PARADORES=[850,3750];
+const ZNAME={ruta:'Ruta · máx 80 km/h',urbana:'Zona urbana · máx 60 km/h',planta:'Ingreso a planta · máx 20 km/h'};
+
+const QS={
+ruta:[
+['¿Cuándo llevás las luces bajas encendidas en ruta?',['Siempre, de día y de noche','Solo de noche','Solo con lluvia o niebla'],0,'En ruta van siempre encendidas: te ven antes.'],
+['Sentís que se te cierran los ojos manejando. ¿Qué hacés?',['Paro en un lugar seguro y descanso','Abro la ventanilla y subo la música','Acelero para llegar antes'],0,'La fatiga solo se va descansando.'],
+['¿Cuánto alcohol en sangre se permite para manejar?',['Cero','Hasta 0,2 g/l','Hasta 0,5 g/l'],0,'Alcohol cero al volante.'],
+['Te suena el celular mientras manejás.',['No atiendo; si es urgente, paro en lugar seguro','Atiendo en altavoz sin soltar el volante','Leo el mensaje rápido'],0,'Un segundo mirando el celular es mucha ruta a ciegas.'],
+['Empieza a llover fuerte.',['Bajo la velocidad y aumento la distancia','Mantengo la velocidad y prendo balizas','Me pego al de adelante para guiarme'],0,'Con lluvia se frena peor: más distancia, menos velocidad.'],
+['¿Cuándo podés adelantar?',['Con línea discontinua, buena visibilidad y espacio','En cualquier recta','Cuando el de adelante va muy lento'],0,'Si no ves todo el tramo libre, no adelantes.'],
+['¿Velocidad máxima para camiones en ruta según la ley nacional?',['80 km/h','100 km/h','110 km/h'],0,'Ley 24.449: 80 km/h para camiones.'],
+['Ves animales sueltos cerca de la banquina.',['Reduzco y me preparo para frenar sin volantazos','Toco bocina y sigo igual','Acelero para pasar rápido'],0,'Los animales se mueven sin aviso.'],
+['¿Quién usa el cinturón de seguridad?',['Chofer y acompañante, siempre','Solo el chofer','Solo en ruta, no en ciudad'],0,'Siempre y todos.'],
+['Antes de salir, ¿qué revisás?',['Neumáticos, luces, frenos y amarre de carga','Solo el combustible','Nada si ayer anduvo bien'],0,'El control previo evita la mayoría de las fallas en ruta.']
+],
+planta:[
+['Ingresás a planta. ¿Qué velocidad respetás?',['La máxima señalizada en planta','La misma que en ruta','La que permita el tránsito'],0,'Dentro de planta manda la señalización.'],
+['Una persona cruza por la senda peatonal.',['Freno y le doy paso','Toco bocina para que se apure','La esquivo sin frenar'],0,'El peatón tiene prioridad.'],
+['Bajás del camión dentro de planta.',['Con los EPP que exige la planta','Sin EPP si es un minuto','Solo con el chaleco en la mano'],0,'Casco, chaleco y calzado: los EPP van puestos.'],
+['Mientras cargás o descargás…',['Sigo las indicaciones del personal de planta','Elijo yo dónde ubicarme','Me quedo arriba con el motor en marcha'],0,'La zona y el turno los define planta.'],
+['Te toca maniobrar marcha atrás y hay gente cerca.',['Freno y espero contacto visual o señalero','Toco bocina y retrocedo','Retrocedo despacio igual'],0,'El punto ciego del camión es grande.'],
+['Estacionás dentro de planta.',['Motor apagado y freno de mano puesto','Motor en marcha para salir rápido','En cualquier lugar libre'],0,'Estacionado y asegurado, en el lugar asignado.'],
+['¿Se puede fumar dentro de planta?',['No, fuera de las zonas habilitadas está prohibido','Sí, con la ventanilla abierta','Sí, si no hay nadie cerca'],0,'Hay combustibles y materiales inflamables cerca.']
+]};
+QS.urbana=QS.ruta;
+
+let S,keys={},raf=0,last=0,state='start',qPool={};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function reset(){
+  S={speed:50,lane:1,x:laneX(1),dist:0,score:0,lives:3,fat:0,inv:0,over:0,fines:0,rests:0,ok:0,asked:0,
+     objs:[],deco:[],off:0,spawn:0,qT:14,msg:'',msgT:0,loop:0,parDone:{},signDone:{},restT:0,zone:'ruta',flash:0};
+  qPool={ruta:shuffle(QS.ruta),planta:shuffle(QS.planta)};
+  for(let i=0;i<14;i++)S.deco.push(newDeco(Math.random()*H));
+}
+function newDeco(y){const left=Math.random()<.5;return{y,x:left?8+Math.random()*40:ROADR+10+Math.random()*42,k:Math.random()}}
+function say(t,s=1.8){S.msg=t;S.msgT=s}
+
+/* ---------- Spawning ---------- */
+function spawn(){
+  const z=S.zone,busy=S.objs.filter(o=>o.y<90&&o.lane!=null).map(o=>o.lane);
+  const free=[0,1,2].filter(l=>!busy.includes(l));
+  if(free.length<2)return;
+  const lane=free[Math.floor(Math.random()*free.length)];
+  const r=Math.random();
+  if(z==='planta'){
+    if(r<.4){const fromL=Math.random()<.5;S.objs.push({t:'peaton',x:fromL?ROADL-14:ROADR+14,y:-60,vx:fromL?34:-34,w:18,h:18,senda:true})}
+    else if(r<.7)S.objs.push({t:'cono',lane,x:laneX(lane),y:-40,w:22,h:22,v:0});
+    else S.objs.push({t:'auto-elev',lane,x:laneX(lane),y:-60,w:34,h:46,v:0});
+  }else{
+    if(r<.5)S.objs.push({t:'auto',lane,x:laneX(lane),y:-80,w:34,h:58,v:z==='urbana'?30:45+Math.random()*20,c:['#d64545','#e8e8e8','#2f6fd1','#f0b429','#555'][Math.floor(Math.random()*5)]});
+    else if(r<.72)S.objs.push({t:'pozo',lane,x:laneX(lane),y:-40,w:40,h:26,v:0});
+    else if(r<.88)S.objs.push({t:'vaca',lane,x:laneX(lane),y:-50,w:30,h:42,v:0,vx:(Math.random()<.5?-1:1)*12});
+    else S.objs.push({t:'cono',lane,x:laneX(lane),y:-40,w:22,h:22,v:0});
+  }
+}
+
+/* ---------- Update ---------- */
+function update(dt){
+  if(S.restT>0){S.restT-=dt;if(S.restT<=0)say('¡Descansado! +50');return}
+  // speed
+  const acc=keys.up?38:0,brk=keys.down?75:0;
+  S.speed=Math.max(0,Math.min(110,S.speed+(acc-brk)*dt));
+  // lane tween
+  S.x+=(laneX(S.lane)-S.x)*Math.min(1,dt*12);
+  const dy=S.speed*K*dt;
+  S.off=(S.off+dy)%40;
+  const dm=S.speed/3.6*dt*6;
+  S.dist+=dm;S.score+=dm*.1;
+  S.loop=Math.floor(S.dist/CYCLE);
+  const z=zoneAt(S.dist);
+  if(z.t!==S.zone){S.zone=z.t;say(z.t==='ruta'&&S.zone!=='urbana'?ZNAME.ruta:ZNAME[z.t],2.4)}
+  // upcoming limit signs
+  const m=S.dist%CYCLE;
+  ZONES.forEach((zz,i)=>{const key=S.loop+'-'+i;const at=(zz.a-160+CYCLE)%CYCLE;
+    if(!S.signDone[key]&&m>=at&&m<at+40){S.signDone[key]=1;S.objs.push({t:'cartel',x:ROADR+28,y:-60,lim:zz.lim,deco:1,v:0})}});
+  PARADORES.forEach(p=>{const key=S.loop+'-'+p;if(!S.parDone[key]&&m>=p&&m<p+60){S.parDone[key]=1;S.objs.push({t:'parador',x:ROADR+30,y:-160,w:56,h:150,v:0,deco:1})}});
+  // speed fines (grace after zone change)
+  const lim=zoneAt(S.dist-110).lim;
+  if(S.speed>lim+4){S.over+=dt;if(S.over>1.5){S.over=0;S.fines++;S.score=Math.max(0,S.score-25);S.flash=.4;say('Exceso de velocidad −25')}}else S.over=0;
+  // fatigue
+  S.fat+=dt*(1.5+S.loop*.15);
+  if(S.fat>=100){S.fat=40;hit('Fatiga: tenías que parar a descansar');}
+  // spawn
+  S.spawn+=dy;
+  const gap=Math.max(150,(S.zone==='planta'?200:250)-S.loop*22);
+  if(S.spawn>gap){S.spawn=0;spawn()}
+  // deco
+  S.deco.forEach(d=>{d.y+=dy;if(d.y>H+20)Object.assign(d,newDeco(-20))});
+  // objects
+  const ty=H-150;
+  for(const o of S.objs){
+    o.y+=dy-(o.v||0)*K*dt;
+    if(o.vx){o.x+=o.vx*dt;if(o.t==='vaca'&&(o.x<ROADL+16||o.x>ROADR-16))o.vx*=-1}
+    if(o.t==='parador'&&!o.used&&o.y+o.h>ty&&o.y<ty+110){
+      if(S.lane===2&&S.speed<=30){o.used=1;S.fat=0;S.rests++;S.score+=50;S.speed=0;S.restT=1.2;say('Descansando…',1.2)}
+    }
+    if(!o.deco&&!o.hit&&S.inv<=0&&Math.abs(o.x-S.x)<(o.w/2+18)&&o.y+o.h/2>ty+6&&o.y-o.h/2<ty+112){
+      o.hit=1;hit({auto:'Choque: mantené distancia y carril',pozo:'Pozo en la ruta: mirá lejos',vaca:'Animal suelto: bajá la velocidad',cono:'Cono: respetá la demarcación','auto-elev':'Autoelevador: atención en planta',peaton:'Peatón: frená ante la senda'}[o.t])
+    }
+  }
+  S.objs=S.objs.filter(o=>o.y<H+200&&o.y>-400&&(o.t!=='peaton'||(o.x>ROADL-30&&o.x<ROADR+30)));
+  if(S.inv>0)S.inv-=dt;
+  if(S.msgT>0)S.msgT-=dt;
+  if(S.flash>0)S.flash-=dt;
+  // questions
+  S.qT-=dt;if(S.qT<=0&&S.inv<=0)ask();
+}
+function hit(why){
+  S.lives--;S.inv=1.6;S.speed=Math.min(S.speed,30);S.score=Math.max(0,S.score-50);S.flash=.5;say(why+' −50',2.4);
+  if(S.lives<=0)end(why);
+}
+
+/* ---------- Draw ---------- */
+function rr(x,y,w,h,r,c){cx.fillStyle=c;cx.beginPath();cx.roundRect(x,y,w,h,r);cx.fill()}
+function draw(){
+  const pl=S.zone==='planta';
+  cx.fillStyle=pl?'#a7adb0':(S.zone==='urbana'?'#b9b29d':'#cdb688');cx.fillRect(0,0,W,H);
+  // deco
+  for(const d of S.deco){
+    if(pl){ if(d.k<.5){cx.fillStyle='#d8dcde';cx.beginPath();cx.arc(d.x+8,d.y,15,0,7);cx.fill();cx.strokeStyle='#8c9396';cx.lineWidth=2;cx.stroke()} else rr(d.x-2,d.y-14,26,28,3,'#7b8a90') }
+    else if(S.zone==='urbana'){ rr(d.x-4,d.y-12,28,24,3,d.k<.5?'#c98a5b':'#9fb0b5') }
+    else { cx.fillStyle=d.k<.6?'#8f9a5a':'#a58e62';cx.beginPath();cx.arc(d.x+6,d.y,5+d.k*6,0,7);cx.fill() }
+  }
+  // road
+  cx.fillStyle=pl?'#6f777b':'#3f474c';cx.fillRect(ROADL,0,ROADR-ROADL,H);
+  cx.fillStyle=pl?'#f2c230':'#f4f4f4';cx.fillRect(ROADL+2,0,3,H);cx.fillRect(ROADR-5,0,3,H);
+  cx.fillStyle=pl?'#f2c230':'#ffffff';
+  for(let l=1;l<3;l++)for(let y=-40+S.off;y<H;y+=40)cx.fillRect(ROADL+LW*l-2,y,4,22);
+  // objects
+  for(const o of S.objs)drawObj(o);
+  // truck
+  if(!(S.inv>0&&Math.floor(S.inv*10)%2))drawTruck(S.x,H-150);
+  // fatigue vignette
+  if(S.fat>65){const a=(S.fat-65)/35*.55;const g=cx.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.65);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${a})`);cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+  if(S.flash>0){cx.fillStyle=`rgba(220,60,60,${S.flash*.5})`;cx.fillRect(0,0,W,H)}
+  hud();
+}
+function drawObj(o){
+  const {x,y}=o;
+  switch(o.t){
+  case 'auto':rr(x-17,y-29,34,58,7,o.c);rr(x-13,y-22,26,12,3,'#1d2a33');rr(x-13,y+12,26,9,3,'#1d2a33');break;
+  case 'pozo':cx.fillStyle='#22282b';cx.beginPath();cx.ellipse(x,y,20,12,0,0,7);cx.fill();cx.fillStyle='#4e575c';cx.beginPath();cx.ellipse(x+3,y+2,12,6,0,0,7);cx.fill();break;
+  case 'vaca':rr(x-14,y-16,28,36,10,'#f3f3f0');cx.fillStyle='#2a2a2a';cx.beginPath();cx.arc(x-5,y-4,6,0,7);cx.arc(x+6,y+9,5,0,7);cx.fill();rr(x-8,y-26,16,14,6,'#e6c9b5');break;
+  case 'cono':cx.fillStyle='#ff7a1a';cx.beginPath();cx.moveTo(x,y-13);cx.lineTo(x+11,y+11);cx.lineTo(x-11,y+11);cx.fill();cx.fillStyle='#fff';cx.fillRect(x-6,y-1,12,4);break;
+  case 'auto-elev':rr(x-17,y-20,34,40,5,'#f2b705');rr(x-12,y-12,24,16,3,'#333');cx.fillStyle='#555';cx.fillRect(x-12,y-38,5,18);cx.fillRect(x+7,y-38,5,18);break;
+  case 'peaton':
+    if(o.senda){cx.fillStyle='#ffffffcc';for(let i=0;i<8;i++)cx.fillRect(ROADL+6+i*30,y-14,18,28);o.sendaDrawn=1}
+    cx.fillStyle='#ff7a1a';cx.beginPath();cx.ellipse(x,y,11,8,0,0,7);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y,6,0,7);cx.fill();cx.strokeStyle='#ffe14d';cx.lineWidth=2;cx.stroke();break;
+  case 'cartel':cx.fillStyle='#777';cx.fillRect(x-2,y,4,30);cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y-4,17,0,7);cx.fill();cx.strokeStyle='#d33';cx.lineWidth=4;cx.stroke();cx.fillStyle='#111';cx.font='800 14px Montserrat,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(o.lim,x,y-3);break;
+  case 'parador':rr(x-28,y,56,o.h,8,'#5c6569');cx.fillStyle='#fff';for(let i=0;i<3;i++)cx.fillRect(x-22,y+30+i*36,44,2);rr(x-16,y+6,32,22,4,'#1f6fd1');cx.fillStyle='#fff';cx.font='800 15px Montserrat,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('P',x,y+17);
+    if(!o.used){cx.fillStyle='#5FC8AC';cx.font='700 11px Montserrat,sans-serif';cx.fillText('Descanso',x,y+o.h-12)}break;
+  }
+}
+function drawTruck(x,y){
+  rr(x-23,y+38,46,80,4,'#bfc7cb');cx.fillStyle='#a4adb2';for(let i=0;i<5;i++)cx.fillRect(x-21,y+46+i*15,42,3);
+  rr(x-6,y+32,12,10,2,'#333');
+  rr(x-22,y,44,38,7,'#ffffff');rr(x-22,y+20,44,7,0,'#0B7A96');rr(x-18,y+4,36,11,4,'#1d2a33');
+  cx.fillStyle='#5FC8AC';cx.fillRect(x-22,y+27,44,3);
+}
+function hud(){
+  rr(8,8,W-16,46,10,'rgba(10,63,82,.88)');
+  cx.fillStyle='#fff';cx.textBaseline='middle';cx.textAlign='left';
+  cx.font='300 11px Montserrat,sans-serif';cx.fillText('Puntos',18,22);cx.fillText('Km',120,22);cx.fillText('Vidas',196,22);
+  cx.font='800 18px Montserrat,sans-serif';cx.fillText(Math.floor(S.score),18,40);cx.fillText((S.dist/1000).toFixed(1),120,40);
+  for(let i=0;i<3;i++){cx.fillStyle=i<S.lives?'#5FC8AC':'rgba(255,255,255,.25)';cx.beginPath();cx.arc(204+i*18,40,6,0,7);cx.fill()}
+  // limit sign
+  const lim=zoneAt(S.dist-110).lim;
+  cx.fillStyle='#fff';cx.beginPath();cx.arc(W-34,31,17,0,7);cx.fill();cx.strokeStyle='#d33';cx.lineWidth=4;cx.stroke();
+  cx.fillStyle='#111';cx.textAlign='center';cx.font='800 13px Montserrat,sans-serif';cx.fillText(lim,W-34,32);
+  // speedo
+  const over=S.speed>lim+4;
+  rr(8,H-70,112,60,10,'rgba(10,63,82,.88)');
+  cx.textAlign='left';cx.fillStyle=over?'#ff8a8a':'#fff';cx.font='800 30px Montserrat,sans-serif';cx.fillText(Math.round(S.speed),18,H-44);
+  cx.fillStyle='#cfe6ec';cx.font='300 11px Montserrat,sans-serif';cx.fillText('km/h',18,H-20);
+  // fatigue
+  rr(W-128,H-70,120,60,10,'rgba(10,63,82,.88)');
+  cx.fillStyle='#cfe6ec';cx.font='300 11px Montserrat,sans-serif';cx.fillText('Fatiga',W-118,H-54);
+  rr(W-118,H-40,100,12,6,'rgba(255,255,255,.2)');
+  rr(W-118,H-40,Math.max(6,S.fat),12,6,S.fat>70?'#ff7a6a':S.fat>45?'#f2c230':'#5FC8AC');
+  // message
+  if(S.msgT>0||S.restT>0){
+    cx.font='700 15px Montserrat,sans-serif';const t=S.msg,w=Math.min(W-30,cx.measureText(t).width+28);
+    rr(W/2-w/2,72,w,36,8,'rgba(11,66,88,.95)');cx.fillStyle='#fff';cx.textAlign='center';cx.fillText(t,W/2,90,W-44);
+  }
+  if(S.fat>70&&S.msgT<=0){cx.font='700 13px Montserrat,sans-serif';cx.textAlign='center';rr(W/2-110,72,220,30,8,'rgba(160,40,40,.9)');cx.fillStyle='#fff';cx.fillText('Buscá un parador y descansá',W/2,87)}
+}
+
+/* ---------- Loop ---------- */
+function loop(t){
+  const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  if(state==='play')update(dt);
+  if(S)draw();
+  raf=requestAnimationFrame(loop);
+}
+
+/* ---------- Questions ---------- */
+let qTimer=0,qLeft=0;
+function ask(){
+  const pool=S.zone==='planta'?'planta':'ruta';
+  if(!qPool[pool].length)qPool[pool]=shuffle(QS[pool]);
+  const q=qPool[pool].pop();
+  state='q';S.asked++;
+  $('qTag').textContent=pool==='planta'?'Pregunta · Planta':'Pregunta · Ruta';
+  $('qText').textContent=q[0];$('qFb').textContent='';
+  const opts=shuffle(q[1].map((t,i)=>({t,ok:i===q[2]})));
+  const box=$('qOpts');box.replaceChildren();
+  opts.forEach(o=>{const b=document.createElement('button');b.textContent=o.t;b.onclick=()=>answer(o.ok,q[3],b);box.appendChild(b);b.dataset.ok=o.ok?1:0});
+  $('ovQ').classList.add('on');
+  qLeft=12;clearInterval(qTimer);
+  qTimer=setInterval(()=>{qLeft-=.1;$('qTimer').style.width=Math.max(0,qLeft/12*100)+'%';if(qLeft<=0)answer(false,q[3],null)},100);
+}
+function answer(ok,why,btn){
+  clearInterval(qTimer);
+  const bs=[...$('qOpts').children];bs.forEach(b=>{b.disabled=true;if(b.dataset.ok==='1')b.classList.add('ok')});
+  if(btn&&!ok)btn.classList.add('no');
+  if(ok){S.ok++;S.score+=100;$('qFb').textContent='¡Bien! +100. '+why}
+  else $('qFb').textContent=(btn?'No es así. ':'Se terminó el tiempo. ')+why;
+  setTimeout(()=>{$('ovQ').classList.remove('on');S.qT=18+Math.random()*6;keys={};state='play';last=performance.now()},ok?1600:2600);
+}
+
+/* ---------- Start / end ---------- */
+$('alias').value=store.get('rs_alias')||'';
+function start(){
+  const a=$('alias').value.trim().slice(0,24);
+  if(!a){$('alias').focus();$('alias').placeholder='Escribí un nombre para el ranking';return}
+  store.set('rs_alias',a);
+  reset();keys={};$('ovStart').classList.remove('on');$('ovEnd').classList.remove('on');state='play';last=performance.now();
+  say(ZNAME.ruta,2.4);
+}
+function end(why){
+  state='end';clearInterval(qTimer);
+  const pts=Math.floor(S.score),km=+(S.dist/1000).toFixed(1);
+  $('endWhy').textContent=why;$('endPts').textContent=pts;$('endKm').textContent=km;
+  $('endOk').textContent=S.ok+'/'+S.asked;$('endRest').textContent=S.rests;$('endFines').textContent=S.fines;
+  $('endSave').textContent='Guardando puntaje…';
+  $('ovEnd').classList.add('on');
+  saveScore({alias:$('alias').value.trim().slice(0,24)||'Sin nombre',score:pts,km,ok:S.ok});
+}
+$('btnStart').onclick=start;$('btnAgain').onclick=()=>{$('ovEnd').classList.remove('on');$('ovStart').classList.add('on');state='start'};
+$('btnRank').onclick=()=>$('rank').scrollIntoView({behavior:'smooth'});
+$('alias').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
+
+/* ---------- Input ---------- */
+function move(d){if(state!=='play')return;S.lane=Math.max(0,Math.min(2,S.lane+d))}
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  const k=e.key.toLowerCase();
+  if(['arrowleft','arrowright','arrowup','arrowdown',' '].includes(k))e.preventDefault();
+  if(k==='arrowleft'||k==='a'){if(!e.repeat)move(-1)}
+  else if(k==='arrowright'||k==='d'){if(!e.repeat)move(1)}
+  else if(k==='arrowup'||k==='w')keys.up=1;
+  else if(k==='arrowdown'||k==='s'||k===' ')keys.down=1;
+});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowup'||k==='w')keys.up=0;if(k==='arrowdown'||k==='s'||k===' ')keys.down=0});
+function hold(id,key){const b=$(id);
+  const on=e=>{e.preventDefault();keys[key]=1;b.classList.add('dn')},off=()=>{keys[key]=0;b.classList.remove('dn')};
+  b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,off))}
+hold('bA','up');hold('bB','down');
+$('bL').addEventListener('pointerdown',e=>{e.preventDefault();move(-1)});
+$('bR').addEventListener('pointerdown',e=>{e.preventDefault();move(1)});
+let sx=null;
+cv.addEventListener('pointerdown',e=>{sx=e.clientX});
+cv.addEventListener('pointerup',e=>{if(sx==null)return;const d=e.clientX-sx;if(Math.abs(d)>25)move(d>0?1:-1);sx=null});
+
+/* ---------- Ranking (Google Apps Script + Sheets) ---------- */
+let rows=[],mode='wait',myId=store.get('rs_pid');
+if(!myId){myId='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);store.set('rs_pid',myId)}
+// Pegá acá la URL /exec del Apps Script para activar el ranking compartido
+const ENDPOINT='';
+function renderRank(){
+  const pod=$('podium'),list=$('list');pod.replaceChildren();list.replaceChildren();
+  $('rankSub').textContent=mode==='local'?'Ranking de este dispositivo (sin conexión al ranking compartido).':'Mejor puntaje de cada jugador.';
+  const msg=t=>{const d=document.createElement('div');d.className='empty';d.textContent=t;list.appendChild(d)};
+  if(mode==='wait')return msg('Cargando ranking…');
+  if(mode==='err'&&!rows.length)return msg('No se pudo cargar el ranking. Probá recargar la página.');
+  if(!rows.length)return msg('Todavía no hay puntajes. ¡Jugá y abrí la tabla!');
+  rows.slice(0,3).forEach((r,i)=>{const d=document.createElement('div');
+    const em=document.createElement('em');em.textContent=['1.º','2.º','3.º'][i];
+    const st=document.createElement('strong');st.textContent=String(r.alias||'Sin nombre');
+    const sp=document.createElement('span');sp.textContent=r.score+' pts';
+    d.append(em,st,sp);pod.appendChild(d)});
+  rows.forEach((r,i)=>{const d=document.createElement('div');d.className='row'+(r.id===myId?' me':'');
+    const p=document.createElement('span');p.className='p';p.textContent=i+1;
+    const n=document.createElement('span');n.className='n';n.textContent=String(r.alias||'Sin nombre');
+    const sm=document.createElement('small');sm.textContent=(r.km||0)+' km · '+(r.ok||0)+' aciertos'+(r.games?' · '+r.games+' partidas':'');n.appendChild(sm);
+    const s=document.createElement('span');s.className='s';s.textContent=r.score;
+    d.append(p,n,s);list.appendChild(d)});
+}
+function localRows(){try{return JSON.parse(store.get('rs_local')||'[]')}catch(e){return[]}}
+function useLocal(){mode='local';rows=localRows();renderRank()}
+function loadTop(){
+  if(!ENDPOINT)return useLocal();
+  fetch(ENDPOINT+'?action=top').then(r=>r.json()).then(r=>{mode='live';rows=Array.isArray(r)?r:[];renderRank()}).catch(()=>{mode='err';renderRank()});
+}
+function initDb(){loadTop();if(ENDPOINT)setInterval(()=>{if(state!=='play'&&state!=='q'&&!document.hidden)loadTop()},45000)}
+function saveScore(r){
+  const lr=localRows();lr.push(Object.assign({id:myId,at:Date.now()},r));lr.sort((a,b)=>b.score-a.score);store.set('rs_local',JSON.stringify(lr.slice(0,20)));
+  if(!ENDPOINT){rows=lr.slice(0,20);mode='local';renderRank();$('endSave').textContent='Puntaje guardado en este dispositivo.';return}
+  fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id:myId,alias:r.alias,score:r.score,km:r.km,ok:r.ok})})
+    .then(x=>x.json()).then(res=>{
+      mode='live';rows=res.top||[];renderRank();
+      $('endSave').textContent=res.best?(res.prev?'¡Nuevo récord personal! Quedó en el ranking.':'Quedó guardado en el ranking.'):'Tu récord sigue siendo '+res.prev+' puntos.';
+    }).catch(()=>{$('endSave').textContent='No se pudo guardar en el ranking. Quedó en este dispositivo.'});
+}
+
+reset();renderRank();initDb();raf=requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
