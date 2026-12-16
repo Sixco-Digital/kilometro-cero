@@ -98,10 +98,10 @@ canvas{display:block;width:100%;height:100%}
       <h2>¿Listo para <b>salir?</b></h2>
       <div class="route" id="routeStart"></div>
       <ul>
-        <li><i>1</i><span>Volante para doblar, pedal derecho para acelerar y pedal izquierdo para frenar.</span></li>
-        <li><i>2</i><span>Respetá la máxima de cada tramo: el exceso resta puntos.</span></li>
+        <li><i>1</i><span>Para doblar, arrastrá el dedo sobre la ruta o usá el volante. El camión acelera hasta 80 km/h y mantiene la velocidad al soltar.</span></li>
+        <li><i>2</i><span>Si un tramo pide menos de 80, te avisa: frená a tiempo o resta puntos.</span></li>
         <li><i>3</i><span>Cuando suba la fatiga, entrá al parador por la derecha a 30 km/h o menos.</span></li>
-        <li><i>4</i><span>Cada nivel trae un peligro distinto y una pregunta.</span></li>
+        <li><i>4</i><span>Tenés 5 vidas y recuperás una al llegar a cada ciudad. Los golpes leves solo restan puntos.</span></li>
       </ul>
       <label for="alias">Tu nombre o alias para el ranking</label>
       <input id="alias" maxlength="24" placeholder="Ej: Juan · Flota Neuquén" autocomplete="nickname">
@@ -147,7 +147,7 @@ canvas{display:block;width:100%;height:100%}
       <div class="wheel" id="wheel" role="slider" aria-label="Volante" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0">
         <svg viewBox="0 0 100 100" id="wheelSvg"><circle cx="50" cy="50" r="44" fill="none" stroke="#e8eef0" stroke-width="9"/><circle cx="50" cy="50" r="44" fill="none" stroke="#0B4258" stroke-width="3" stroke-dasharray="6 8"/><path d="M8 52h30M62 52h30M50 60v32" stroke="#e8eef0" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="52" r="13" fill="#0B7A96" stroke="#e8eef0" stroke-width="4"/><rect x="46" y="4" width="8" height="10" rx="2" fill="#5FC8AC"/></svg>
       </div>
-      <small>Arrastrá para doblar</small>
+      <small>O arrastrá el dedo sobre la ruta</small>
     </div>
     <button class="pedal gas" id="pA" aria-label="Acelerador">Acelerador</button>
   </div>
@@ -200,7 +200,7 @@ const ro=new ResizeObserver(fit);ro.observe(cv);
 /* ---------- Niveles ---------- */
 const LV=[
  {town:'Ibicuy',chip:'Nivel 1 · Inicio',feat:'Lluvia',land:'verde',weather:'rain',spawn:['auto','charco','auto','charco','cono'],gap:250,
-  tips:['Con lluvia el camión tarda más en frenar: máx 60 km/h','Evitá los charcos: a más de 60 hay riesgo de aquaplaning','Más distancia con el de adelante']},
+  tips:['Con lluvia el camión tarda más en frenar: máx 60 km/h (te avisa si te pasás)','Evitá los charcos: a más de 60 hay riesgo de aquaplaning','Más distancia con el de adelante']},
  {town:'Mercedes',chip:'Nivel 2',feat:'Peligro de hurto antes de llegar',land:'pampa',sosp:true,par:.45,spawn:['auto','piedras','auto','pozo','piedras'],gap:240,
   tips:['No pares por personas que te hacen señas en la ruta','Si ves piedras o cubiertas puestas a propósito, esquivalas sin detenerte','Pará solo en lugares seguros e iluminados y avisá a coordinación']},
  {town:'9 de Julio',chip:'Nivel 3',feat:'Camiones lentos',land:'pampa',tail:true,spawn:['camion','camion','auto','camion'],gap:300,
@@ -235,9 +235,9 @@ function rnd(a,b){return a+Math.random()*(b-a)}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
-function newGame(){S={lv:0,score:0,lives:3,fat:0,fines:0,rests:0,ok:0,asked:0,reached:'Ibicuy'};setupLevel()}
+function newGame(){S={lv:0,score:0,lives:5,fat:0,fines:0,rests:0,ok:0,asked:0,reached:'Ibicuy'};setupLevel()}
 function setupLevel(){
-  Object.assign(S,{ld:0,speed:40,x:laneX(1),objs:[],deco:[],off:0,spawn:0,inv:0,over:0,tg:0,msg:'',msgT:0,flash:0,restT:0,qDone:false,parDone:false,zoneSaid:{},flakes:[],slip:0});
+  Object.assign(S,{ld:0,speed:40,tx:null,warn:0,x:laneX(1),objs:[],deco:[],off:0,spawn:0,inv:0,over:0,tg:0,msg:'',msgT:0,flash:0,restT:0,qDone:false,parDone:false,zoneSaid:{},flakes:[],slip:0});
   for(let i=0;i<14;i++)S.deco.push(newDeco(Math.random()*H));
   for(let i=0;i<60;i++)S.flakes.push({x:Math.random()*W,y:Math.random()*H,s:rnd(.6,1.4)});
 }
@@ -322,11 +322,14 @@ function update(dt){
   const grip=wet?.62:1;
   // pedals
   const acc=keys.up?36:0,brk=keys.down?(wet?55:80):0;
-  S.speed=Math.max(0,Math.min(110,S.speed+(acc-brk-(acc||brk?0:5))*dt));
+  S.speed=Math.max(0,Math.min(80,S.speed+(acc-brk)*dt));
   // steering
   const kIn=(keys.right?1:0)-(keys.left?1:0);
   const st=kIn||steerIn;
-  S.x+=st*230*grip*Math.min(1,.35+S.speed/60)*dt+S.slip*dt;S.slip*=Math.pow(.05,dt);
+  const mob=Math.min(1,.35+S.speed/60);
+  if(S.tx!=null&&!st)S.x+=Math.max(-260,Math.min(260,(S.tx-S.x)*7))*grip*mob*dt;
+  else S.x+=st*230*grip*mob*dt;
+  S.x+=S.slip*dt;S.slip*=Math.pow(.05,dt);
   S.x=Math.max(ROADL+22,Math.min(ROADR-22,S.x));
   const dy=S.speed*K*dt;S.off=(S.off+dy)%40;
   const dm=S.speed/3.6*dt*3;S.ld+=dm;S.score+=dm*.1;
@@ -339,7 +342,8 @@ function update(dt){
   if(l.sosp&&land!=='planta'&&Math.random()<dt*.35&&f<.9){const left=Math.random()<.5;S.objs.push({t:'sosp',x:left?28:332,y:-40,v:0,deco:1})}
   // speed fines
   const lim=limAt(S.lv,Math.max(0,(S.ld-120)/LEN));
-  if(S.speed>lim+4){S.over+=dt;if(S.over>1.5){S.over=0;S.fines++;S.score=Math.max(0,S.score-25);S.flash=.35;sfx('bad');say('Exceso de velocidad −25')}}else S.over=0;
+  S.warn=S.speed>lim+4?lim:0;
+  if(S.speed>lim+4){S.over+=dt;if(S.over>3){S.over=0;S.fines++;S.score=Math.max(0,S.score-25);S.flash=.35;sfx('bad');say('Exceso de velocidad −25')}}else S.over=0;
   // fatigue
   S.fat+=dt*1.25;
   if(S.fat>=100){S.fat=45;hit('Fatiga: tenías que parar a descansar')}
@@ -356,8 +360,10 @@ function update(dt){
     if(o.t==='parador'&&!o.used&&o.y+o.h>TY&&o.y<TY+110&&S.x>laneX(2)-28&&S.speed<=30){o.used=1;S.fat=0;S.rests++;S.score+=50;S.speed=0;S.restT=1.3;sfx('rest');say(o.punto?'Descansando en Punto SIXCO…':'Descansando…',1.3)}
     if(o.t==='sosp'&&!o.chk&&o.y>TY){o.chk=1;if(S.speed<35)hit('Hurto: no frenes por desconocidos');else{S.score+=20;say('Bien: seguiste sin detenerte +20',1.4)}}
     if(!o.deco&&!o.hit&&S.inv<=0&&Math.abs(o.x-S.x)<(o.w/2+18)&&o.y+o.h/2>TY+6&&o.y-o.h/2<TY+112){
-      if(o.t==='charco'){o.hit=1;if(S.speed>60){hit('Aquaplaning: bajá a 60 o menos con lluvia')}else{S.slip=pick([-1,1])*90;S.speed*=.85;say('Charco: el camión se desliza',1.4)}continue}
-      o.hit=1;hit({auto:'Choque: mantené distancia y carril',camion:'Te pegaste al camión de adelante',camioneta:'Camioneta: mirá los espejos',pozo:'Pozo: mirá lejos y anticipate',piedras:'Piedras en la ruta: esquivalas sin parar',vaca:'Animal suelto: bajá la velocidad',caballo:'Animal suelto: bajá la velocidad',cono:'Cono: respetá la demarcación',elev:'Autoelevador: atención en planta',peaton:'Peatón: frená ante la senda'}[o.t]||'Choque')
+      if(o.t==='charco'){o.hit=1;if(S.speed>65){bump('Aquaplaning: con lluvia, máx 60');S.slip=pick([-1,1])*140}else{S.slip=pick([-1,1])*90;S.speed*=.85;say('Charco: el camión se desliza',1.4)}continue}
+      o.hit=1;
+      if(['cono','pozo','piedras'].includes(o.t)){bump({cono:'Cono: respetá la demarcación',pozo:'Pozo: mirá lejos y anticipate',piedras:'Piedras: esquivalas sin parar'}[o.t]);continue}
+hit({auto:'Choque: mantené distancia y carril',camion:'Te pegaste al camión de adelante',camioneta:'Camioneta: mirá los espejos',pozo:'Pozo: mirá lejos y anticipate',piedras:'Piedras en la ruta: esquivalas sin parar',vaca:'Animal suelto: bajá la velocidad',caballo:'Animal suelto: bajá la velocidad',cono:'Cono: respetá la demarcación',elev:'Autoelevador: atención en planta',peaton:'Peatón: frená ante la senda'}[o.t]||'Choque')
     }
   }
   if(state!=='play')return;
@@ -367,8 +373,9 @@ function update(dt){
   if(!S.qDone&&f>=.5&&S.inv<=0&&S.restT<=0){S.qDone=1;ask();return}
   if(S.ld>=LEN)arrive();
 }
+function bump(why){S.inv=1;S.speed*=.7;S.score=Math.max(0,S.score-25);S.flash=.25;sfx('bad');say(why+' −25',2)}
 function hit(why){
-  S.lives--;S.inv=1.6;S.speed=Math.min(S.speed,30);S.score=Math.max(0,S.score-50);S.flash=.5;sfx('crash');say(why+' −50',2.4);
+  S.lives--;S.inv=2.2;S.speed=Math.min(S.speed,30);S.score=Math.max(0,S.score-50);S.flash=.5;sfx('crash');say(why+' −50',2.4);
   if(S.lives<=0)end(false,why);
 }
 
@@ -445,7 +452,7 @@ function hud(){
   rr(8,8,W-16,74,10,'rgba(10,63,82,.9)');
   txt('Puntos',18,21,'300 11px Montserrat,sans-serif','#fff','left');txt('Nivel',112,21,'300 11px Montserrat,sans-serif','#fff','left');txt('Vidas',176,21,'300 11px Montserrat,sans-serif','#fff','left');
   txt(Math.floor(S.score),18,39,'800 18px Montserrat,sans-serif','#fff','left');txt((S.lv+1)+'/7',112,39,'800 18px Montserrat,sans-serif','#fff','left');
-  for(let i=0;i<3;i++)circ(184+i*18,39,6,i<S.lives?'#5FC8AC':'rgba(255,255,255,.25)');
+  for(let i=0;i<5;i++)circ(182+i*14,39,5,i<S.lives?'#5FC8AC':'rgba(255,255,255,.25)');
   const lim=limAt(S.lv,Math.max(0,(S.ld-120)/LEN));
   circ(W-34,33,17,'#fff');cx.strokeStyle='#d33';cx.lineWidth=4;cx.beginPath();cx.arc(W-34,33,17,0,7);cx.stroke();txt(lim,W-34,34,'800 13px Montserrat,sans-serif','#111');
   txt('Rumbo a '+L().town,18,58,'600 11px Montserrat,sans-serif','#cfe6ec','left');
@@ -456,7 +463,8 @@ function hud(){
   rr(W-128,H-70,120,60,10,'rgba(10,63,82,.9)');txt('Fatiga',W-118,H-54,'300 11px Montserrat,sans-serif','#cfe6ec','left');
   rr(W-118,H-40,100,12,6,'rgba(255,255,255,.2)');rr(W-118,H-40,Math.max(6,Math.min(100,S.fat)),12,6,S.fat>70?'#ff7a6a':S.fat>45?'#f2c230':'#5FC8AC');
   if(S.msgT>0||S.restT>0){cx.font='700 14px Montserrat,sans-serif';const w=Math.min(W-30,cx.measureText(S.msg).width+28);rr(W/2-w/2,92,w,34,8,'rgba(11,66,88,.95)');cx.fillStyle='#fff';cx.textAlign='center';cx.fillText(S.msg,W/2,109,W-44)}
-  else if(S.fat>70){rr(W/2-112,92,224,30,8,'rgba(160,40,40,.92)');txt(L().par&&!S.parDone?'Se viene un parador: preparate':'Fatiga alta: buscá dónde parar',W/2,107,'700 12px Montserrat,sans-serif','#fff')}
+  if(S.warn&&!(S.msgT>0)){rr(W/2-120,92,240,34,8,'rgba(180,40,40,.95)');txt('Exceso: bajá a '+S.warn+' km/h',W/2,109,'800 14px Montserrat,sans-serif','#fff')}
+  else if(S.fat>70&&!(S.msgT>0||S.restT>0)){rr(W/2-112,92,224,30,8,'rgba(160,40,40,.92)');txt(L().par&&!S.parDone?'Se viene un parador: preparate':'Fatiga alta: buscá dónde parar',W/2,107,'700 12px Montserrat,sans-serif','#fff')}
 }
 
 /* ---------- Minijuego: gym en Punto SIXCO ---------- */
@@ -572,10 +580,10 @@ function showIntro(){
     go:()=>{setupLevel();keys={};state='play';last=performance.now();say(l.feat,2.4)}});
 }
 function arrive(){
-  const l=L();S.score+=150;sfx('rest');S.reached=l.town;
-  if(l.gym)return card({chip:'Llegaste · +150',title:'General <b>Acha</b>',route:S.lv,feat:'Parada en Punto SIXCO',list:['Hacé 3 series de ejercicio','Tocá cuando el círculo esté en la zona verde','Completar las series baja la fatiga a cero'],btn:'Entrar al gym',go:startGym});
-  if(l.epp)return card({chip:'Llegaste a planta · +150',title:'Antes de bajar: <b>EPP</b>',route:S.lv,feat:'Atrapá los 5 EPP obligatorios',list:['Casco, gafas, guantes, mameluco ignífugo y botas','Mové al chofer con el volante o arrastrando el dedo','Si agarrás algo que no es EPP, resta'],btn:'Empezar',go:startEpp});
-  card({chip:'Llegaste · +150',title:l.town.replace(/(\S+)$/,'<b>$1</b>'),route:S.lv,feat:'Próxima parada: '+LV[S.lv+1].town,list:[],text:'Puntos: '+Math.floor(S.score)+' · Vidas: '+S.lives,btn:'Seguir viaje',go:()=>{S.lv++;showIntro()}});
+  const l=L();S.score+=150;sfx('rest');S.reached=l.town;const vida=S.lives<5;if(vida)S.lives++;const plus=vida?' · +1 vida':'';
+  if(l.gym)return card({chip:'Llegaste · +150'+plus,title:'General <b>Acha</b>',route:S.lv,feat:'Parada en Punto SIXCO',list:['Hacé 3 series de ejercicio','Tocá cuando el círculo esté en la zona verde','Completar las series baja la fatiga a cero'],btn:'Entrar al gym',go:startGym});
+  if(l.epp)return card({chip:'Llegaste a planta · +150'+plus,title:'Antes de bajar: <b>EPP</b>',route:S.lv,feat:'Atrapá los 5 EPP obligatorios',list:['Casco, gafas, guantes, mameluco ignífugo y botas','Mové al chofer con el volante o arrastrando el dedo','Si agarrás algo que no es EPP, resta'],btn:'Empezar',go:startEpp});
+  card({chip:'Llegaste · +150'+plus,title:l.town.replace(/(\S+)$/,'<b>$1</b>'),route:S.lv,feat:'Próxima parada: '+LV[S.lv+1].town,list:[],text:'Puntos: '+Math.floor(S.score)+' · Vidas: '+S.lives,btn:'Seguir viaje',go:()=>{S.lv++;showIntro()}});
 }
 
 /* ---------- Preguntas ---------- */
@@ -635,12 +643,12 @@ pedal('pA','up');pedal('pB','down');
 const wh=$('wheel'),whs=$('wheelSvg');let wx=null,wid=null;
 function setSteer(v){steerIn=Math.max(-1,Math.min(1,v));whs.style.transform='rotate('+(steerIn*110)+'deg)';wh.setAttribute('aria-valuenow',steerIn.toFixed(2))}
 wh.addEventListener('pointerdown',e=>{e.preventDefault();wx=e.clientX;wid=e.pointerId;try{wh.setPointerCapture(e.pointerId)}catch(_){}});
-wh.addEventListener('pointermove',e=>{if(wx==null||e.pointerId!==wid)return;setSteer((e.clientX-wx)/55)});
+wh.addEventListener('pointermove',e=>{if(wx==null||e.pointerId!==wid)return;setSteer((e.clientX-wx)/35)});
 ['pointerup','pointercancel'].forEach(t=>wh.addEventListener(t,e=>{if(e.pointerId!==wid)return;wx=null;wid=null;setSteer(0)}));
 function cvX(e){const r=cv.getBoundingClientRect();return (e.clientX-r.left)/r.width*W}
-cv.addEventListener('pointerdown',e=>{if(state==='gym'){gymTap();return}if(state==='epp'){S.e.tx=cvX(e)}});
-cv.addEventListener('pointermove',e=>{if(state==='epp'&&e.buttons)S.e.tx=cvX(e)});
-cv.addEventListener('pointerup',()=>{if(state==='epp'&&S.e)S.e.tx=null});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='gym'){gymTap();return}if(state==='epp'){S.e.tx=cvX(e)}if(state==='play'){S.tx=cvX(e)}try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(!e.buttons&&e.pointerType==='mouse')return;if(state==='epp'&&S.e)S.e.tx=cvX(e);if(state==='play'&&S.tx!=null)S.tx=cvX(e)});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{if(S){S.tx=null;if(S.e)S.e.tx=null}}));
 
 /* ---------- Ranking ---------- */
 // Pegá acá la URL /exec del Apps Script para activar el ranking compartido
