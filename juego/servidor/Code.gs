@@ -19,7 +19,7 @@ function hoja_() {
   let sh = ss.getSheetByName(HOJA);
   if (!sh) {
     sh = ss.insertSheet(HOJA);
-    sh.appendRow(['Fecha', 'Jugador (id)', 'Alias', 'Puntos', 'Km', 'Aciertos']);
+    sh.appendRow(['Fecha', 'Jugador (id)', 'Alias', 'Puntos', 'Llegó a', 'Aciertos']);
     sh.setFrozenRows(1);
   }
   return sh;
@@ -37,7 +37,7 @@ function getTop() {
     const p = best[id];
     const games = (p ? p.games : 0) + 1;
     if (!p || Number(r[3]) > p.score) {
-      best[id] = { id: id, alias: String(r[2]), score: Number(r[3]), km: Number(r[4]), ok: Number(r[5]), games: games };
+      best[id] = { id: id, alias: String(r[2]), score: Number(r[3]), nivel: String(r[4]), ok: Number(r[5]), games: games };
     } else { p.games = games; p.alias = String(r[2]) || p.alias; }
   });
   return Object.keys(best).map(function (k) { return best[k]; })
@@ -48,12 +48,12 @@ function saveScore(s) {
   const id = String(s.id || '').slice(0, 40);
   const alias = String(s.alias || 'Sin nombre').replace(/[=+\-@]/g, '').slice(0, 24);
   const score = Math.max(0, Math.min(100000, Math.floor(Number(s.score) || 0)));
-  const km = Math.max(0, Math.min(1000, Number(s.km) || 0));
+  const nivel = String(s.nivel || '').replace(/[=+\-@]/g, '').slice(0, 30);
   const ok = Math.max(0, Math.min(500, Math.floor(Number(s.ok) || 0)));
   if (!id) throw new Error('Falta jugador');
   const before = getTop().filter(function (r) { return r.id === id; })[0];
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
-  try { hoja_().appendRow([new Date(), id, alias, score, km, ok]); } finally { lock.releaseLock(); }
+  try { hoja_().appendRow([new Date(), id, alias, score, nivel, ok]); } finally { lock.releaseLock(); }
   return { best: !before || score > before.score, prev: before ? before.score : null, top: getTop() };
 }
